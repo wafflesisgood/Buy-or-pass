@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>131 Weird Memes — Buy or Sell</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #121216;
+      color: #f4f4f8;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar Index */
+    .sidebar {
+      width: 340px;
+      background-color: #1a1a22;
+      border-right: 2px solid #2b2b36;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .sidebar-header {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2e2e3a;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: #a0a0b5;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stats span.rare-count {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    .index-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .index-grid::-webkit-scrollbar-thumb {
+      background: #353545;
+      border-radius: 3px;
+    }
+
+    .index-slot {
+      aspect-ratio: 1 / 1;
+      background-color: #23232e;
+      border: 2px solid #323240;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      font-size: 0.75rem;
+      color: #555568;
+      user-select: none;
+    }
+
+    .index-slot.collected {
+      border-color: #4f4f66;
+      background-color: #2a2a38;
+    }
+
+    /* Yellow Outline for Rare Memes */
+    .index-slot.collected.rare {
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.45);
+    }
+
+    .index-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slot-number {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.65rem;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Main Game Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 20px;
+    }
+
+    .top-info {
+      text-align: center;
+    }
+
+    .meme-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      background-color: #282834;
+      color: #b5b5c8;
+    }
+
+    .meme-badge.rare-badge {
+      background-color: rgba(255, 215, 0, 0.15);
+      color: #ffd700;
+      border: 1px solid #ffd700;
+    }
+
+    .meme-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    /* Center Meme Card */
+    .card-container {
+      width: 320px;
+      height: 320px;
+      background-color: #1e1e26;
+      border: 4px solid #2e2e3a;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .card-container.rare-card {
+      border-color: #ffd700;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.35);
+    }
+
+    .card-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Bottom Buttons */
+    .controls {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    button {
+      flex: 1;
+      padding: 18px 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-buy {
+      background-color: #22c55e;
+      color: #072913;
+      box-shadow: 0 6px 0 #15803d;
+    }
+
+    .btn-buy:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-sell {
+      background-color: #ef4444;
+      color: #2d0606;
+      box-shadow: 0 6px 0 #b91c1c;
+    }
+
+    .btn-sell:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column-reverse;
+        height: auto;
+        overflow-y: auto;
+      }
+      .sidebar {
+        width: 100%;
+        height: 360px;
+        border-right: none;
+        border-top: 2px solid #2b2b36;
+      }
+      .main-area {
+        min-height: 85vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Index -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>MEME INDEX</h2>
+      <div class="stats">
+        <span id="collectedCount">Collected: 0 / 131</span>
+        <span class="rare-count" id="rareCount">Rare: 0 / 26</span>
+      </div>
+    </div>
+    <div class="index-grid" id="indexGrid"></div>
+  </aside>
+
+  <!-- Main Game -->
+  <main class="main-area">
+    <div class="top-info">
+      <div class="meme-badge" id="rarityBadge">COMMON MEME</div>
+      <div class="meme-title" id="memeTitle">Weird Meme #1</div>
+    </div>
+
+    <div class="card-container" id="cardContainer">
+      <img id="currentMemeImg" src="" alt="Random Weird Meme" />
+    </div>
+
+    <div class="controls">
+      <button class="btn-buy" id="buyBtn">Buy</button>
+      <button class="btn-sell" id="sellBtn">Sell</button>
+    </div>
+  </main>
+
+  <script>
+    const TOTAL_MEMES = 131;
+    const memes = [];
+    const collected = new Set();
+    let currentMeme = null;
+
+    const topCaptions = [
+      "ME AT 3AM", "WHEN THE WIFI DROPS", "POV: YOU FORGOT", "BOTTOM TEXT",
+      "NO THOUGHTS", "THE VOID STARES", "HE IS COMING", "WHO DID THIS",
+      "SUSPICIOUS SOUP", "MONDAY VIBES", "BRAINCELL LOST", "WAIT A SECOND",
+      "IT BE LIKE THAT", "CURSED ENERGY", "DO NOT QUESTION", "ERROR 404"
+    ];
+
+    const bottomCaptions = [
+      "E", "HMMM YES", "BEAN MOMENT", "UNEXPLAINABLE", "HELP",
+      "MAXIMUM OVERDRIVE", "GIGACHAD ENERGY", "WHY THO", "SPOOKY TIME",
+      "CERTIFIED WEIRD", "NICE TRY", "LOOK AT HIM", "BRUH", "ASCENDED"
+    ];
+
+    // Generate 131 distinct weird procedural SVG memes
+    function createWeirdMemeSVG(id, isRare) {
+      const hue1 = (id * 47) % 360;
+      const hue2 = (id * 113 + 90) % 360;
+      const bg = isRare
+        ? `hsl(${(id * 29) % 360}, 85%, 22%)`
+        : `hsl(${hue1}, 55%, 28%)`;
+      const faceColor = isRare ? "#ffd700" : `hsl(${hue2}, 75%, 65%)`;
+
+      const eyeOffset = (id % 5) * 4 - 8;
+      const leftEyeR = 8 + (id % 7);
+      const rightEyeR = 14 - (id % 6);
+      const mouthCurve = (id % 2 === 0) ? 195 + (id % 25) : 165 - (id % 20);
+      const topText = topCaptions[id % topCaptions.length];
+      const botText = bottomCaptions[(id * 3) % bottomCaptions.length];
+
+      // Weird extra shapes based on ID
+      let extraFeature = "";
+      if (id % 3 === 0) {
+        extraFeature = `<polygon points="100,20 75,65 125,65" fill="#ff4757" />`;
+      } else if (id % 3 === 1) {
+        extraFeature = `<rect x="55" y="75" width="90" height="14" fill="#111" opacity="0.85" />`;
+      } else {
+        extraFeature = `<circle cx="100" cy="40" r="14" fill="none" stroke="#ffd700" stroke-width="4" />`;
+      }
+
+      const svg = `
+        <svg xmlns="http://w3.org" width="300" height="300" viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="${bg}" />
+          ${isRare ? '<rect x="4" y="4" width="192" height="192" fill="none" stroke="#ffd700" stroke-width="5" stroke-dasharray="10 5" />' : ''}
+          <ellipse cx="100" cy="108" rx="${52 + (id % 14)}" ry="${58 - (id % 10)}" fill="${faceColor}" />
+          ${extraFeature}
+          <circle cx="${76 + eyeOffset}" cy="92" r="${leftEyeR}" fill="#fff" />
+          <circle cx="${76 + eyeOffset + (id % 5) - 2}" cy="92" r="4" fill="#000" />
+          <circle cx="${124 - eyeOffset}" cy="90" r="${rightEyeR}" fill="#fff" />
+          <circle cx="${124 - eyeOffset - (id % 5) + 2}" cy="90" r="5" fill="#000" />
+          <path d="M 68 135 Q 100 ${mouthCurve} 132 135" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round" />
+          <text x="100" y="22" font-family="Impact, sans-serif" font-size="15" fill="#fff" stroke="#000" stroke-width="1" text-anchor="middle">${topText}</text>
+          <text x="100" y="190" font-family="Impact, sans-serif" font-size="16" fill="${isRare ? '#ffd700' : '#fff'}" stroke="#000" stroke-width="1" text-anchor="middle">${botText}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+    }
+
+    // Initialize all 131 memes (every 5th meme is Rare / Hard to get -> 26 total rares)
+    for (let i = 1; i <= TOTAL_MEMES; i++) {
+      const isRare = i % 5 === 0;
+      memes.push({
+        id: i,
+        name: isRare ? `RARE Weird Meme #${i}` : `Weird Meme #${i}`,
+        isRare: isRare,
+        img: createWeirdMemeSVG(i, isRare)
+      });
+    }
+
+    const indexGrid = document.getElementById("indexGrid");
+    const collectedCountEl = document.getElementById("collectedCount");
+    const rareCountEl = document.getElementById("rareCount");
+    const rarityBadgeEl = document.getElementById("rarityBadge");
+    const memeTitleEl = document.getElementById("memeTitle");
+    const cardContainerEl = document.getElementById("cardContainer");
+    const currentMemeImgEl = document.getElementById("currentMemeImg");
+
+    const totalRares = memes.filter(m => m.isRare).length;
+
+    // Build Left Index Grid
+    function buildIndex() {
+      indexGrid.innerHTML = "";
+      memes.forEach(meme => {
