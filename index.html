@@ -334,9 +334,9 @@
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
     }
 
-    // Initialize all 131 memes (every 5th meme is Rare / Hard to get -> 26 total rares)
+    // Initialize all 131 memes (every 7th meme is Rare / Hard to get -> 26 total rares)
     for (let i = 1; i <= TOTAL_MEMES; i++) {
-      const isRare = i % 5 === 0;
+      const isRare = i % 7 === 0;
       memes.push({
         id: i,
         name: isRare ? `RARE Weird Meme #${i}` : `Weird Meme #${i}`,
