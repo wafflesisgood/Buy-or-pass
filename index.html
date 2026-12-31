@@ -114,7 +114,7 @@
       border-radius: 4px;
     }
 
-    /* Main Game Area - Adjusted so buttons sit comfortably higher on tablets */
+    /* Main Game Area */
     .main-area {
       flex: 1;
       display: flex;
@@ -304,7 +304,6 @@
       "CERTIFIED WEIRD", "NICE TRY", "LOOK AT HIM", "BRUH", "ASCENDED"
     ];
 
-    // Generate 131 distinct weird procedural SVG memes
     function createWeirdMemeSVG(id, isRare) {
       const hue1 = (id * 47) % 360;
       const hue2 = (id * 113 + 90) % 360;
@@ -329,25 +328,23 @@
         extraFeature = `<circle cx="100" cy="40" r="14" fill="none" stroke="#ffd700" stroke-width="4" />`;
       }
 
-      const svg = `
-        <svg xmlns="http://w3.org" width="300" height="300" viewBox="0 0 200 200">
-          <rect width="200" height="200" fill="${bg}" />
-          ${isRare ? '<rect x="4" y="4" width="192" height="192" fill="none" stroke="#ffd700" stroke-width="5" stroke-dasharray="10 5" />' : ''}
-          <ellipse cx="100" cy="108" rx="${52 + (id % 14)}" ry="${58 - (id % 10)}" fill="${faceColor}" />
-          ${extraFeature}
-          <circle cx="${76 + eyeOffset}" cy="92" r="${leftEyeR}" fill="#fff" />
-          <circle cx="${76 + eyeOffset + (id % 5) - 2}" cy="92" r="4" fill="#000" />
-          <circle cx="${124 - eyeOffset}" cy="90" r="${rightEyeR}" fill="#fff" />
-          <circle cx="${124 - eyeOffset - (id % 5) + 2}" cy="90" r="5" fill="#000" />
-          <path d="M 68 135 Q 100 ${mouthCurve} 132 135" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round" />
-          <text x="100" y="22" font-family="Impact, sans-serif" font-size="15" fill="#fff" stroke="#000" stroke-width="1" text-anchor="middle">${topText}</text>
-          <text x="100" y="190" font-family="Impact, sans-serif" font-size="16" fill="${isRare ? '#ffd700' : '#fff'}" stroke="#000" stroke-width="1" text-anchor="middle">${botText}</text>
-        </svg>
-      `;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+      const svg = `<svg xmlns="http://w3.org" width="300" height="300" viewBox="0 0 200 200">
+        <rect width="200" height="200" fill="${bg}" />
+        ${isRare ? '<rect x="4" y="4" width="192" height="192" fill="none" stroke="#ffd700" stroke-width="5" stroke-dasharray="10 5" />' : ''}
+        <ellipse cx="100" cy="108" rx="${52 + (id % 14)}" ry="${58 - (id % 10)}" fill="${faceColor}" />
+        ${extraFeature}
+        <circle cx="${76 + eyeOffset}" cy="92" r="${leftEyeR}" fill="#fff" />
+        <circle cx="${76 + eyeOffset + (id % 5) - 2}" cy="92" r="4" fill="#000" />
+        <circle cx="${124 - eyeOffset}" cy="90" r="${rightEyeR}" fill="#fff" />
+        <circle cx="${124 - eyeOffset - (id % 5) + 2}" cy="90" r="5" fill="#000" />
+        <path d="M 68 135 Q 100 ${mouthCurve} 132 135" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round" />
+        <text x="100" y="22" font-family="Impact, sans-serif" font-size="15" fill="#fff" stroke="#000" stroke-width="1" text-anchor="middle">${topText}</text>
+        <text x="100" y="190" font-family="Impact, sans-serif" font-size="16" fill="${isRare ? '#ffd700' : '#fff'}" stroke="#000" stroke-width="1" text-anchor="middle">${botText}</text>
+      </svg>`;
+
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
-    // Initialize all 131 memes (every 5th meme is Rare / Hard to get -> 26 total rares)
     for (let i = 1; i <= TOTAL_MEMES; i++) {
       const isRare = i % 5 === 0;
       memes.push({
@@ -361,3 +358,8 @@
     const indexGrid = document.getElementById("indexGrid");
     const collectedCountEl = document.getElementById("collectedCount");
     const rareCountEl = document.getElementById("rareCount");
+    const rarityBadgeEl = document.getElementById("rarityBadge");
+    const memeTitleEl = document.getElementById("memeTitle");
+    const cardContainerEl = document.getElementById("cardContainer");
+    const currentMemeImgEl = document.getElementById("currentMemeImg");
+
