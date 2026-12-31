@@ -20,7 +20,6 @@
       overflow: hidden;
     }
 
-    /* Left Sidebar Index */
     .sidebar {
       width: 320px;
       background-color: #1a1a22;
@@ -63,14 +62,6 @@
       flex: 1;
     }
 
-    .index-grid::-webkit-scrollbar {
-      width: 6px;
-    }
-    .index-grid::-webkit-scrollbar-thumb {
-      background: #353545;
-      border-radius: 3px;
-    }
-
     .index-slot {
       aspect-ratio: 1 / 1;
       background-color: #23232e;
@@ -91,7 +82,6 @@
       background-color: #2a2a38;
     }
 
-    /* Yellow Outline for Rare Memes */
     .index-slot.collected.rare {
       border: 3px solid #ffd700;
       box-shadow: 0 0 10px rgba(255, 215, 0, 0.45);
@@ -114,14 +104,13 @@
       border-radius: 4px;
     }
 
-    /* Main Game Area */
     .main-area {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 24px;
+      gap: 20px;
       padding: 20px 20px 64px 20px;
     }
 
@@ -152,7 +141,6 @@
       font-weight: 700;
     }
 
-    /* Center Meme Card */
     .card-container {
       width: min(300px, 38dvh);
       height: min(300px, 38dvh);
@@ -164,7 +152,6 @@
       justify-content: center;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
     .card-container.rare-card {
@@ -178,7 +165,6 @@
       object-fit: cover;
     }
 
-    /* Raised Buttons */
     .controls {
       display: flex;
       gap: 20px;
@@ -197,7 +183,6 @@
       cursor: pointer;
       text-transform: uppercase;
       letter-spacing: 1px;
-      transition: transform 0.1s ease, filter 0.15s ease;
       touch-action: manipulation;
     }
 
@@ -211,21 +196,12 @@
       box-shadow: 0 6px 0 #15803d;
     }
 
-    .btn-buy:hover {
-      filter: brightness(1.08);
-    }
-
     .btn-sell {
       background-color: #ef4444;
       color: #2d0606;
       box-shadow: 0 6px 0 #b91c1c;
     }
 
-    .btn-sell:hover {
-      filter: brightness(1.08);
-    }
-
-    /* Tablet Portrait & Mobile Stack */
     @media (max-width: 820px) {
       body {
         flex-direction: column-reverse;
@@ -256,7 +232,6 @@
 </head>
 <body>
 
-  <!-- Left Index -->
   <aside class="sidebar">
     <div class="sidebar-header">
       <h2>MEME INDEX</h2>
@@ -268,7 +243,6 @@
     <div class="index-grid" id="indexGrid"></div>
   </aside>
 
-  <!-- Main Game -->
   <main class="main-area">
     <div class="top-info">
       <div class="meme-badge" id="rarityBadge">COMMON MEME</div>
@@ -280,78 +254,135 @@
     </div>
 
     <div class="controls">
-      <button class="btn-buy" id="buyBtn">Buy</button>
-      <button class="btn-sell" id="sellBtn">Sell</button>
+      <button class="btn-buy" id="buyBtn" onclick="buyMeme()">Buy</button>
+      <button class="btn-sell" id="sellBtn" onclick="sellMeme()">Sell</button>
     </div>
   </main>
 
   <script>
     const TOTAL_MEMES = 131;
-    const memes = [];
+    const memes = new Array();
     const collected = new Set();
     let currentMeme = null;
 
-    const topCaptions = [
-      "ME AT 3AM", "WHEN THE WIFI DROPS", "POV: YOU FORGOT", "BOTTOM TEXT",
+    const topCaptions = new Array(
+      "ME AT 3AM", "WHEN WIFI DROPS", "POV: U FORGOT", "BOTTOM TEXT",
       "NO THOUGHTS", "THE VOID STARES", "HE IS COMING", "WHO DID THIS",
       "SUSPICIOUS SOUP", "MONDAY VIBES", "BRAINCELL LOST", "WAIT A SECOND",
       "IT BE LIKE THAT", "CURSED ENERGY", "DO NOT QUESTION", "ERROR 404"
-    ];
+    );
 
-    const bottomCaptions = [
+    const bottomCaptions = new Array(
       "E", "HMMM YES", "BEAN MOMENT", "UNEXPLAINABLE", "HELP",
-      "MAXIMUM OVERDRIVE", "GIGACHAD ENERGY", "WHY THO", "SPOOKY TIME",
-      "CERTIFIED WEIRD", "NICE TRY", "LOOK AT HIM", "BRUH", "ASCENDED"
-    ];
+      "MAX OVERDRIVE", "GIGACHAD ENERGY", "WHY THO", "SPOOKY TIME",
+      "CERTIFIED WEIRD", "NICE TRY", "LOOK AT HIM", "BRUH", "ASCENDED", "FAISAL WAS HERE"
+    );
 
-    function createWeirdMemeSVG(id, isRare) {
+    // Draw each weird meme onto an HTML5 Canvas and return a crisp PNG data URL
+    function createWeirdMemePNG(id, isRare) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 300;
+      canvas.height = 300;
+      const ctx = canvas.getContext("2d");
+
       const hue1 = (id * 47) % 360;
       const hue2 = (id * 113 + 90) % 360;
-      const bg = isRare
-        ? `hsl(${(id * 29) % 360}, 85%, 22%)`
-        : `hsl(${hue1}, 55%, 28%)`;
-      const faceColor = isRare ? "#ffd700" : `hsl(${hue2}, 75%, 65%)`;
 
-      const eyeOffset = (id % 5) * 4 - 8;
-      const leftEyeR = 8 + (id % 7);
-      const rightEyeR = 14 - (id % 6);
-      const mouthCurve = (id % 2 === 0) ? 195 + (id % 25) : 165 - (id % 20);
+      // Background
+      ctx.fillStyle = isRare
+        ? "hsl(" + ((id * 29) % 360) + ", 85%, 22%)"
+        : "hsl(" + hue1 + ", 55%, 28%)";
+      ctx.fillRect(0, 0, 300, 300);
+
+      // Gold dashed border for Rare memes
+      if (isRare) {
+        ctx.strokeStyle = "#ffd700";
+        ctx.lineWidth = 8;
+        ctx.setLineDash(new Array(14, 8));
+        ctx.strokeRect(8, 8, 284, 284);
+        ctx.setLineDash(new Array());
+      }
+
+      // Weird head shape
+      ctx.fillStyle = isRare ? "#ffd700" : "hsl(" + hue2 + ", 75%, 65%)";
+      ctx.beginPath();
+      ctx.ellipse(150, 162, 78 + (id % 20), 86 - (id % 14), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Extra weird prop
+      if (id % 3 === 0) {
+        ctx.fillStyle = "#ff4757";
+        ctx.beginPath();
+        ctx.moveTo(150, 32);
+        ctx.lineTo(112, 96);
+        ctx.lineTo(188, 96);
+        ctx.closePath();
+        ctx.fill();
+      } else if (id % 3 === 1) {
+        ctx.fillStyle = "rgba(15, 15, 20, 0.9)";
+        ctx.fillRect(82, 114, 136, 22);
+      } else {
+        ctx.strokeStyle = "#ffd700";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(150, 62, 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Eyes
+      const eyeOffset = (id % 5) * 6 - 12;
+      const leftEyeR = 12 + (id % 10);
+      const rightEyeR = 20 - (id % 8);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(114 + eyeOffset, 138, leftEyeR, 0, Math.PI * 2);
+      ctx.arc(186 - eyeOffset, 135, rightEyeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.arc(114 + eyeOffset + (id % 5) - 2, 138, 6, 0, Math.PI * 2);
+      ctx.arc(186 - eyeOffset - (id % 5) + 2, 135, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mouth
+      const mouthCurve = (id % 2 === 0) ? 280 + (id % 30) : 235 - (id % 25);
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(102, 202);
+      ctx.quadraticCurveTo(150, mouthCurve, 198, 202);
+      ctx.stroke();
+
+      // Meme Captions
       const topText = topCaptions[id % topCaptions.length];
       const botText = bottomCaptions[(id * 3) % bottomCaptions.length];
 
-      let extraFeature = "";
-      if (id % 3 === 0) {
-        extraFeature = `<polygon points="100,20 75,65 125,65" fill="#ff4757" />`;
-      } else if (id % 3 === 1) {
-        extraFeature = `<rect x="55" y="75" width="90" height="14" fill="#111" opacity="0.85" />`;
-      } else {
-        extraFeature = `<circle cx="100" cy="40" r="14" fill="none" stroke="#ffd700" stroke-width="4" />`;
-      }
+      ctx.font = "900 22px Impact, Arial Black, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#000000";
 
-      const svg = `<svg xmlns="http://w3.org" width="300" height="300" viewBox="0 0 200 200">
-        <rect width="200" height="200" fill="${bg}" />
-        ${isRare ? '<rect x="4" y="4" width="192" height="192" fill="none" stroke="#ffd700" stroke-width="5" stroke-dasharray="10 5" />' : ''}
-        <ellipse cx="100" cy="108" rx="${52 + (id % 14)}" ry="${58 - (id % 10)}" fill="${faceColor}" />
-        ${extraFeature}
-        <circle cx="${76 + eyeOffset}" cy="92" r="${leftEyeR}" fill="#fff" />
-        <circle cx="${76 + eyeOffset + (id % 5) - 2}" cy="92" r="4" fill="#000" />
-        <circle cx="${124 - eyeOffset}" cy="90" r="${rightEyeR}" fill="#fff" />
-        <circle cx="${124 - eyeOffset - (id % 5) + 2}" cy="90" r="5" fill="#000" />
-        <path d="M 68 135 Q 100 ${mouthCurve} 132 135" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round" />
-        <text x="100" y="22" font-family="Impact, sans-serif" font-size="15" fill="#fff" stroke="#000" stroke-width="1" text-anchor="middle">${topText}</text>
-        <text x="100" y="190" font-family="Impact, sans-serif" font-size="16" fill="${isRare ? '#ffd700' : '#fff'}" stroke="#000" stroke-width="1" text-anchor="middle">${botText}</text>
-      </svg>`;
+      ctx.strokeText(topText, 150, 34);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(topText, 150, 34);
 
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      ctx.strokeText(botText, 150, 282);
+      ctx.fillStyle = isRare ? "#ffd700" : "#ffffff";
+      ctx.fillText(botText, 150, 282);
+
+      return canvas.toDataURL("image/png");
     }
 
     for (let i = 1; i <= TOTAL_MEMES; i++) {
       const isRare = i % 5 === 0;
       memes.push({
         id: i,
-        name: isRare ? `RARE Weird Meme #${i}` : `Weird Meme #${i}`,
+        name: isRare ? "RARE Weird Meme #" + i : "Weird Meme #" + i,
         isRare: isRare,
-        img: createWeirdMemeSVG(i, isRare)
+        img: createWeirdMemePNG(i, isRare)
       });
     }
 
@@ -360,6 +391,3 @@
     const rareCountEl = document.getElementById("rareCount");
     const rarityBadgeEl = document.getElementById("rarityBadge");
     const memeTitleEl = document.getElementById("memeTitle");
-    const cardContainerEl = document.getElementById("cardContainer");
-    const currentMemeImgEl = document.getElementById("currentMemeImg");
-
